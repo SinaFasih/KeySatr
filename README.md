@@ -8,7 +8,7 @@ KeySatr is a Persian and English iPhone keyboard with a dedicated number row, ad
 2. Open `NumberRow.xcodeproj` in Xcode and build the NumberRow scheme.
 3. For physical-device signing, select your development team in both targets. Set matching app and extension bundle identifiers and configure the same shared Keychain group in both Dictation.entitlements files and DictationHandoff.swift.
 
-The Swift sources and the WebAssembly integration correspond to KeySatr 1.0 (build 1). Release signing credentials are configured locally.
+The Swift sources and the WebAssembly integration correspond to KeySatr 1.0 (build 2). Release signing credentials are configured locally.
 
 ## Source and licenses
 

@@ -67,7 +67,7 @@ struct HomeView: View {
                         Text("1. Open Settings → General → Keyboard → Keyboards.")
                         Text("2. Tap Add New Keyboard and choose KeySatr.")
                         Text("3. In any supported app, hold the globe key and choose KeySatr.")
-                        Text("Full Access is not needed. Leave it off.")
+                        Text("Typing works with Full Access off. Dictation requires Full Access to return the transcript to the keyboard.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -109,6 +109,11 @@ struct HomeView: View {
                             .font(.headline)
                         Text("Suggestions work offline. Completed words, usage counts, keyboard preferences, and text you explicitly save to Clipboard stay on this device. KeySatr does not save a typing history or send your text.")
                             .foregroundStyle(.secondary)
+                        Link(destination: URL(string: "https://sinafasih.github.io/KeySatr/privacy.html")!) {
+                            Label("Privacy Policy", systemImage: "arrow.up.right.square")
+                                .font(.callout.weight(.semibold))
+                                .padding(.vertical, 10)
+                        }
                     }
                 }
                 .padding(20)
