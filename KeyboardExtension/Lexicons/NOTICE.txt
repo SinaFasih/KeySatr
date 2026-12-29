@@ -1,0 +1,11 @@
+NumberRow offline word-frequency data
+
+Source: FrequencyWords by Hermit Dave, 2018 dataset based on OpenSubtitles.
+https://github.com/hermitdave/FrequencyWords
+https://github.com/hermitdave/FrequencyWords/tree/master/content/2018
+
+Source files: content/2018/en/en_50k.txt and content/2018/fa/fa_50k.txt.
+NumberRow filtered the data to supported scripts and word lengths and converted
+the word/count separator to a tab. These adapted data files are distributed
+under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/

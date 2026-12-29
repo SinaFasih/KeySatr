@@ -1,0 +1,82 @@
+<!doctype html><meta charset="utf-8">
+<script>
+let engine, model;
+function bytes(encoded) {
+    return Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+}
+async function initialize(encoded) {
+    const { instance } = await WebAssembly.instantiate(bytes(encoded), {
+        env: { now: () => performance.now() / 1000 }
+    });
+    engine = instance.exports;
+    return true;
+}
+function allocate(size) {
+    const pointer = engine.tinyasr_alloc(size);
+    if (!pointer) throw Error("TinyASR allocation failed");
+    return pointer;
+}
+function write(pointer, encoded) {
+    new Uint8Array(engine.memory.buffer).set(bytes(encoded), pointer);
+    return true;
+}
+function stringAt(pointer) {
+    const memory = new Uint8Array(engine.memory.buffer);
+    const end = memory.indexOf(0, pointer);
+    return pointer && end >= 0 ? new TextDecoder().decode(memory.subarray(pointer, end)) : "";
+}
+function loadModel(pointer, size, vad, vadSize) {
+    const error = allocate(512);
+    try {
+        model = engine.tinyasr_load(pointer, size, vad, vadSize, error, 512);
+        if (!model) throw Error(stringAt(error) || "TinyASR could not load en-fa");
+        return true;
+    } finally {
+        engine.tinyasr_dealloc(pointer, size);
+        engine.tinyasr_dealloc(vad, vadSize);
+        engine.tinyasr_dealloc(error, 512);
+    }
+}
+let file = 0;
+function beginTranscription(language) {
+    endTranscription();
+    const languageBytes = new TextEncoder().encode(language + "\0");
+    const lang = allocate(languageBytes.length);
+    const error = allocate(512);
+    try {
+        new Uint8Array(engine.memory.buffer).set(languageBytes, lang);
+        file = engine.tinyasr_file_new(model, lang, 4, error, 512);
+        if (!file) throw Error(stringAt(error) || "TinyASR could not start");
+        return true;
+    } finally {
+        engine.tinyasr_dealloc(lang, languageBytes.length);
+        engine.tinyasr_dealloc(error, 512);
+    }
+}
+function drainWords() {
+    const words = [];
+    for (let result; (result = engine.tinyasr_file_next(file));) {
+        words.push(...JSON.parse(stringAt(result)));
+    }
+    return words;
+}
+function pushAudio(encoded) {
+    const pcm = bytes(encoded);
+    const pointer = allocate(pcm.length);
+    try {
+        new Uint8Array(engine.memory.buffer).set(pcm, pointer);
+        engine.tinyasr_file_push(file, pointer, pcm.length / 4);
+        return drainWords();
+    } finally {
+        engine.tinyasr_dealloc(pointer, pcm.length);
+    }
+}
+function finishTranscription() {
+    engine.tinyasr_file_finish(file);
+    return drainWords();
+}
+function endTranscription() {
+    if (file) engine.tinyasr_file_free(file);
+    file = 0;
+}
+</script>
